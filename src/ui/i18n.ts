@@ -77,6 +77,8 @@ const D = {
   noMicLang: ['Your browser cannot recognise this language. Please type.', 'ብራውዘርካ ነዚ ቋንቋ ኣይርድኦን። በጃኻ ጽሓፍ።', 'متصفحك لا يتعرف على هذه اللغة. اكتب من فضلك.'],
   noVoice: ['No voice for this language on your device', 'ኣብ መሳርሒኻ ናይዚ ቋንቋ ድምጺ የለን', 'لا يوجد صوت لهذه اللغة على جهازك'],
   translation: ['Translation', 'ትርጉም', 'الترجمة'],
+  hear: ['Hear it again', 'ደጊምካ ስምዓዮ', 'استمع مرة أخرى'],
+  inEnglish: ['There is no real Tigrinya voice yet, so the meaning is spoken in English.', 'ናይ ትግርኛ ድምጺ ስለ ዘየለ፡ ትርጉሙ ብእንግሊዝኛ ትሰምዕ።', 'لا يوجد صوت لهذه اللغة بعد، لذلك يُنطق المعنى بالإنجليزية.'],
   voice: ['Voice', 'ድምጺ', 'الصوت'],
   addressMe: ['How people address you', 'ከመይ ይጽውዑኻ', 'كيف يخاطبك الناس'],
   aiNote: ['Replies come from an AI playing a fictional person. It can be wrong about real places.', 'መልሲታት ካብ AI እዩ፡ ሰብ ድማ ምህዞ እዩ።', 'الردود من ذكاء اصطناعي يؤدي شخصية خيالية وقد يخطئ.'],

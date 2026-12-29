@@ -40,3 +40,5 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{cursor:pointer
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.presets button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--glass)}.presets button[aria-pressed=true]{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}.presets b{font-weight:600;line-height:1.2}.presets small{color:var(--dim);line-height:1.35}@media(max-width:560px){.presets{grid-template-columns:1fr}}
 @media(max-width:480px){.touch .map.mini{top:calc(max(14px,env(safe-area-inset-top)) + 180px)}}
 .prompt{z-index:1;white-space:nowrap}.touch .prompt{top:46%}
+
+.log .again{margin-inline-start:8px;width:30px;height:30px;padding:5px;border-radius:50%;background:none;border:0;color:inherit;opacity:.75;vertical-align:middle;cursor:pointer}.log .again svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.log .again:hover{opacity:1}

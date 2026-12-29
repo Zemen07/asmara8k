@@ -1,0 +1,36 @@
+{
+  "name": "asmara-8k",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host --port 4173",
+    "test": "node tests/e2e.mjs",
+    "build:packed": "tsc --noEmit && VITE_PACKED=1 vite build --outDir dist-packed && node scripts/pack_binaries.mjs dist-packed"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/noto-sans-arabic": "^5.3.1",
+    "@fontsource/noto-sans-ethiopic": "^5.3.1",
+    "earcut": "^3.3.0",
+    "maplibre-gl": "^6.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/earcut": "^3.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "draco3dgltf": "^1.5.9",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

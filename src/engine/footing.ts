@@ -1,0 +1,21 @@
+import { K, type Mesh, type TileJson } from './worldgen';
+/** Cells per metre, and the margin around a tile that reaches into its neighbours. */
+export const FR = 2, FA = 4; const FAR_W = 5, FAR_K = 8;
+/**
+ * How far each half-metre of ground is from what stands on it. First number: walls, parked cars and tree trunks (0..5 m). Second: the nearest kerb (0..8 m).
+ * The ground shader reads it for the soft shade where things meet the ground, for dust in the gutters and for worn wheel paths.
+ */
+export function footing(m: Mesh, json: TileJson, T: number, ox = 0, oz = 0, gone: (b: TileJson['b'][0]) => boolean = () => false): Uint8Array {
+  const N = (T + 2 * FA) * FR, d = new Uint8Array(N * N * 2).fill(255), seg = (ax: number, az: number, bx: number, bz: number, ch: 0 | 1, max: number, less = 0) => {
+    const ex = bx - ax, ez = bz - az, L = ex * ex + ez * ez || 1, c = (v: number) => (v + FA) * FR - .5, i0 = Math.max(0, Math.floor(c(Math.min(ax, bx) - max))), i1 = Math.min(N - 1, Math.ceil(c(Math.max(ax, bx) + max))), j0 = Math.max(0, Math.floor(c(Math.min(az, bz) - max))), j1 = Math.min(N - 1, Math.ceil(c(Math.max(az, bz) + max)));
+    for (let j = j0; j <= j1; j++) { const z = (j + .5) / FR - FA - az; for (let i = i0; i <= i1; i++) { const x = (i + .5) / FR - FA - ax, t = Math.min(1, Math.max(0, (x * ex + z * ez) / L)), q = Math.max(0, Math.hypot(x - ex * t, z - ez * t) - less); if (q < max) { const v = q / max * 255, o = (j * N + i) * 2 + ch; if (v < d[o]) d[o] = v; } } } };
+  for (const b of json.b) { if (gone(b)) continue; const p = b.p, n = p.length; for (let i = 0; i < n; i += 2) seg(p[i] / 100, p[i + 1] / 100, p[(i + 2) % n] / 100, p[(i + 3) % n] / 100, 0, FAR_W); }
+  for (const c of json.c) { const X = c[0] + ox, Z = c[1] + oz; if (X > -54 && X < 20 && Z > 0 && Z < 15) continue; /* kept clear in front of the cinema, as in World.scatter */ const s = Math.sin(c[3]) * 1.35, q = Math.cos(c[3]) * 1.35; seg(c[0] - s, c[1] - q, c[0] + s, c[1] + q, 0, 2.2, .62); } for (const t of json.t) seg(t[0], t[1], t[0], t[1], 0, 1.6, .2);
+  // kerbs: edges of the asphalt with something else on the other side
+  const G = new Uint8Array(T * 2 * T * 2), at = (x: number, z: number) => { const i = Math.floor(x * 2), j = Math.floor(z * 2); return i < 0 || j < 0 || i >= T * 2 || j >= T * 2 ? 1 : G[j * T * 2 + i]; }, tri: number[] = [];
+  for (let f = 0; f < m.idx.length; f += 3) { const [a, b, c] = [m.idx[f] * 3, m.idx[f + 1] * 3, m.idx[f + 2] * 3]; if (Math.round(m.col[m.idx[f] * 4 + 3] / 8) !== K.asphalt) continue; tri.push(a, b, c); const P = m.pos, ax = P[a] * 2, az = P[a + 2] * 2, bx = P[b] * 2, bz = P[b + 2] * 2, cx = P[c] * 2, cz = P[c + 2] * 2, D = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(D) < 1e-6) continue;
+    for (let j = Math.max(0, Math.floor(Math.min(az, bz, cz))); j < Math.min(T * 2, Math.max(az, bz, cz)); j++) for (let i = Math.max(0, Math.floor(Math.min(ax, bx, cx))); i < Math.min(T * 2, Math.max(ax, bx, cx)); i++) { const x = i + .5 - ax, z = j + .5 - az, u = (x * (cz - az) - (cx - ax) * z) / D, v = ((bx - ax) * z - x * (bz - az)) / D; if (u >= -.02 && v >= -.02 && u + v <= 1.02) G[j * T * 2 + i] = 1; } }
+  const seen = new Map<string, number>(), key = (a: number, b: number) => { const P = m.pos, p = `${Math.round(P[a] * 50)},${Math.round(P[a + 2] * 50)}`, q = `${Math.round(P[b] * 50)},${Math.round(P[b + 2] * 50)}`; return p < q ? p + '|' + q : q + '|' + p; }; for (let i = 0; i < tri.length; i += 3) for (let e = 0; e < 3; e++) { const k = key(tri[i + e], tri[i + (e + 1) % 3]); seen.set(k, (seen.get(k) || 0) + 1); }
+  for (let i = 0; i < tri.length; i += 3) for (let e = 0; e < 3; e++) { const a = tri[i + e], b = tri[i + (e + 1) % 3]; if (seen.get(key(a, b)) !== 1) continue; const P = m.pos, ax = P[a], az = P[a + 2], bx = P[b], bz = P[b + 2], l = Math.hypot(bx - ax, bz - az); if (l < .05 || ((ax < .02 || ax > T - .02) && Math.abs(ax - bx) < .02) || ((az < .02 || az > T - .02) && Math.abs(az - bz) < .02)) continue; const x = (ax + bx) / 2, z = (az + bz) / 2, nx = (bz - az) / l * .75, nz = -(bx - ax) / l * .75; if (at(x + nx, z + nz) && at(x - nx, z - nz)) continue; seg(ax, az, bx, bz, 1, FAR_K); }
+  return d;
+}

@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-packed
+data
+before-after
+*.zip
+__pycache__

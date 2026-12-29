@@ -1,0 +1,3 @@
+import { createRoot } from 'react-dom/client'; import '@fontsource-variable/archivo/wdth.css'; import '@fontsource/noto-sans-ethiopic/400.css'; import '@fontsource/noto-sans-ethiopic/700.css'; import '@fontsource/noto-sans-arabic/400.css'; import '@fontsource/noto-sans-arabic/700.css'; import './ui/style.css'; import { App } from './ui/App';
+void document.fonts.load('700 40px "Noto Sans Ethiopic"', 'ኣስመራ'); void document.fonts.load('700 40px "Noto Sans Arabic"', 'أسمرة'); void document.fonts.load('700 40px "Archivo Variable"');
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]).then(() => createRoot(document.getElementById('root')!).render(<App />));

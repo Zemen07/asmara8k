@@ -1,7 +1,7 @@
 /** Everybody else on a bicycle: the same bodies, clothes and riding positions as the detailed rider, drawn many at a time in three levels of detail. */
 import * as THREE from 'three/webgpu'; import { Fn, attribute, instanceIndex, int, ivec2, normalLocal, positionLocal, textureLoad, uniform, varying, vec3, vec4, float } from 'three/tsl';
 import { heroMat, type HeroKit, KIT, type Wear, type Part } from './hero'; import { bikeMat } from './heroBike'; import { Solver, REST, BIKE, type HeroPose, type Rig } from './heroPose';
-const NB = 70, BB = NB + 7, COLS = 256, KEYS = ['main', 'second', 'third', 'accent', 'bib', 'band', 'sock', 'glove', 'helmet', 'helmet2', 'lens', 'lens2', 'shoe'] as const, K0 = BB * 3; export type LOD = 'near' | 'mid' | 'low'; const LODS: LOD[] = ['near', 'mid', 'low'], N = 32;
+const NB = 70, BB = NB + 7, COLS = 256, KEYS = ['main', 'second', 'third', 'accent', 'bib', 'band', 'sock', 'glove', 'helmet', 'helmet2', 'lens', 'lens2', 'shoe', 'hair'] as const, K0 = BB * 3; export type LOD = 'near' | 'mid' | 'low'; const LODS: LOD[] = ['near', 'mid', 'low'], N = 32;
 /** Riding positions worked out once with the real joints: 32 moments of a turn of the cranks for each. */
 const POSES: Partial<HeroPose>[] = [{}, { grip: 1, low: .5 }, { stand: .9, tired: .3 }, { grip: 1, stand: 1, low: .6, cad: 110 }, { up: 1 }]; export const HOODS = 0, DROPS = 1, CLIMB = 2, SPRINT = 3, ARMS = 4;
 export interface Seen { x: number; y: number; z: number; /** direction of travel */ h: number; pitch: number; lean: number; crank: number; wheel: number; steer: number; /** weights of the five positions, adding up to 1 */ w: number[]; look: number; scale: number }
@@ -31,7 +31,7 @@ export class Pack {
     const pin = (j: number, p: readonly number[], q: THREE.Quaternion, pre?: THREE.Matrix4) => { A.compose(this.V.set(p[0], p[1], p[2]), q, one).multiply(B.makeTranslation(-p[0], -p[1], -p[2])); if (pre) A.premultiply(pre); A.premultiply(M); this.put(o + (NB + j) * 12, A); };
     pin(0, [0, 0, 0], Q.identity()); const st = new THREE.Matrix4().compose(this.V.set(0, BIKE.head[1], BIKE.head[2]), Q.setFromAxisAngle(BIKE.axis, s.steer), one).multiply(new THREE.Matrix4().makeTranslation(0, -BIKE.head[1], -BIKE.head[2])); this.put(o + (NB + 1) * 12, A.copy(M).multiply(st)); Q.setFromAxisAngle(X, s.wheel); pin(2, [0, BIKE.wheel, BIKE.zf], Q, st); pin(3, [0, BIKE.wheel, BIKE.zr], Q); Q.setFromAxisAngle(X, s.crank); pin(4, BIKE.bb, Q);
     for (const g of [1, -1]) { const c = -s.crank, z0 = g > 0 ? -BIKE.crank : BIKE.crank, y = BIKE.bb[1] + z0 * Math.sin(c), z = BIKE.bb[2] + z0 * Math.cos(c); A.makeTranslation(0, y - BIKE.bb[1], z - BIKE.bb[2] - z0).premultiply(M); this.put(o + (NB + (g > 0 ? 5 : 6)) * 12, A); }
-    KEYS.forEach((n, i) => { const c = kit[n], q = o + (K0 + i) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; }); d[o + K0 * 4 + 3] = kit.num; d[o + (K0 + 1) * 4 + 3] = kit.tone; d[o + (K0 + 2) * 4 + 3] = s.w[4] * .85;
+    KEYS.forEach((n, i) => { const c = kit[n] ?? [0, 0, 0], q = o + (K0 + i) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; }); d[o + K0 * 4 + 3] = kit.num; d[o + (K0 + 1) * 4 + 3] = kit.tone; d[o + (K0 + 2) * 4 + 3] = s.w[4] * .85;
   }
   /** Where a rider's eyes are, for cameras. */
   eye(s: Seen) { return this.headAt.set(s.x, s.y + 1.5, s.z); }

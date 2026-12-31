@@ -11,7 +11,7 @@ N0=vn(va); y=va[:,1]-eye[1]; z=va[:,2]-eye[2]; sm=lambda a,b,x:(lambda t:t*t*(3-
 w=(1-sm(.026,.050,y+.25*np.clip(-z-.05,0,1)))*sm(-.180,-.135,y+.30*np.clip(-z-.03,0,.12)); w*=1-.75*sm(.075,.12,-z); eb=[np.unique(F[G==g]) for g in('helper-l-eye','helper-r-eye')]; ids=np.unique(fb); hd=ids[(y[ids]>-.21)&(y[ids]<.16)&(np.abs(va[ids,0])<.13)]; kt=cKDTree(va[hd]); O={}
 for who,c in FC.items():
     if who[0]=='_': continue
-    f=dict(c0); f['mix']=c.get('mix',.55); f['age']=c.get('age',26); f['weight']=c.get('weight',-.55); base_={k:v for k,v in c0['face'].items() if k.split('/')[0]=='armslegs'}; f['face']={**base_,**c['face']}; d=(shape(V,f)-q0)*s; e=np.mean([d[i].mean(0) for i in eb],0); d=(d-[0,e[1],e[2]]); d*=w[:,None]; v=va+d; dn=vn(v)-N0
+    f=dict(c0); f['mix']=c.get('mix',.55); f['age']=c.get('age',26); f['weight']=c.get('weight',-.55); base_={k:v for k,v in c0['face'].items() if k.split('/')[0]=='armslegs'}; f['face']={**base_,**{k:x*1.7 for k,x in c['face'].items()}}; d=(shape(V,f)-q0)*s; e=np.mean([d[i].mean(0) for i in eb],0); d=(d-[0,e[1],e[2]]); d*=w[:,None]; v=va+d; dn=vn(v)-N0
     for p in('head','mouth','lash','teeth','strap','eye','lens','frame'):
         x=P[p+'_pos']
         if p in('lens','frame'): m=hd[(np.abs(va[hd,0])<.012)&(np.abs(y[hd]-.002)<.012)&(z[hd]>-.02)]; a=np.repeat(d[m].mean(0)[None]*[0,1,1],len(x),0); near=np.abs(x[:,0])/.07; a*=(1-np.clip(near,0,1)*.6)[:,None]; b=a*0

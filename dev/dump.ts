@@ -1,0 +1,2 @@
+import { Solver, REST } from '../src/engine/heroPose'; import fs from 'node:fs';
+const [, , rig, out, ...j] = process.argv, R = JSON.parse(fs.readFileSync(rig, 'utf8')), S = new Solver(R), o: any = {}; for (const [n, p] of Object.entries(JSON.parse(j[0]))) { S.solve({ ...REST, ...(p as any) }); o[n] = { q: S.Q.map(a => [a.x, a.y, a.z, a.w]), p: S.P.map(a => a.toArray()) }; } o.saddle = S.saddle; o.hipY = S.hipY; fs.writeFileSync(out, JSON.stringify(o));

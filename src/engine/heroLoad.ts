@@ -1,0 +1,8 @@
+import * as THREE from 'three/webgpu'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { asset, fetchBin } from './geo'; import type { HeroFiles } from './hero';
+/** Reads a rider (or the bicycle) and gives back its parts by name. */
+async function parts(file: string) { const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), q = await L.parseAsync(await fetchBin(asset(file)), ''), o: Record<string, THREE.BufferGeometry> = {};
+  q.scene.traverse((m: any) => { if (!m.isMesh) return; const g = m.geometry; for (const k of ['_pat', '_dat']) if (g.getAttribute(k)) { g.setAttribute(k.toUpperCase(), g.getAttribute(k)); g.deleteAttribute(k); } o[m.name] = g; m.material?.dispose?.(); }); return o; }
+const tl = new THREE.TextureLoader(), pic = async (u: string, srgb = false, flip = true) => { const x = await tl.loadAsync(asset(u)); x.flipY = flip; x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
+export const loadBike = () => parts('riders/bike.glb');
+export async function loadHero(who: string): Promise<HeroFiles> { const p = `riders/${who}`, [geo, rig, head, head_n, head_r, limbs, limbs_n, limbs_r, lash, teeth] = await Promise.all([parts(p + '.glb'), fetchBin(asset(p + '.json')).then(b => JSON.parse(new TextDecoder().decode(b))), pic(p + '_head.webp', true), pic(p + '_head_n.webp'), pic(p + '_head_r.webp'), pic(p + '_limbs.webp', true), pic(p + '_limbs_n.webp'), pic(p + '_limbs_r.webp'), pic('people/lash_1.webp', true), pic('people/teeth.webp', true, false)]); return { geo, rig, tex: { head, head_n, head_r, limbs, limbs_n, limbs_r, lash, teeth } }; }

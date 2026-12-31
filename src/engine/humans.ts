@@ -18,7 +18,7 @@ const M4 = new THREE.Matrix4(), q1 = new THREE.Quaternion(), q2 = new THREE.Quat
 const F1 = new THREE.Matrix4(), F2 = new THREE.Matrix4(); const frame = (out: Q4, a: V3, n: V3, b: V3, m: V3) => { F1.makeBasis(a, n, v1.crossVectors(a, n)); F2.makeBasis(b, m, v2.crossVectors(b, m)); return out.setFromRotationMatrix(F2.multiply(F1.transpose())); };
 const h1 = (n: number) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5; return s - Math.floor(s); };
 export class Humans {
-  kinds: Record<string, Kind | null> = {}; pool: Record<string, Body[]> = {}; cap = 8; range = 24; group = new THREE.Group(); private loader = new GLTFLoader(); private tex: Record<string, THREE.Texture> = {}; private frame = 0; private last = 0; ready = false; shown = new Set<number>(); failed: string[] = [];
+  kinds: Record<string, Kind | null> = {}; pool: Record<string, Body[]> = {}; cap = 8; range = 24; /** the simpler figures stand in until the shaders of the detailed ones are built */ wait = true; group = new THREE.Group(); private loader = new GLTFLoader(); private tex: Record<string, THREE.Texture> = {}; private frame = 0; private last = 0; ready = false; shown = new Set<number>(); failed: string[] = [];
   private draco = new DRACOLoader().setDecoderPath(asset('libs/')).setWorkerLimit(2);
   constructor(root: THREE.Object3D) { this.loader.setDRACOLoader(this.draco); this.group.name = 'humans'; root.add(this.group); }
   variant(look: string, pid: number, age = 40) { return look === 'zuria' && age > 55 ? 'elder_w' : look === 'casual' && pid % 2 ? 'worker' : look; }
@@ -44,7 +44,7 @@ export class Humans {
   begin() { this.frame++; this.shown.clear(); const n = performance.now() / 1000; this.dt = Math.min(.1, Math.max(0, n - this.last)); this.last = n; } dt = 0;
   /** Returns false when no free body of this kind exists yet, so the caller draws the simpler version. */
   show(look: string, p: Pose, tint: Tint, eye: V3, scale: number, face = true): boolean {
-    if (this.shown.size >= this.cap) return false; const L = (this.pool[look] ??= []); let b = L.find(q => q.pid === p.pid) ?? L.find(q => q.used < this.frame - 1); if (!b) { if (L.length >= 4) return false; const n = this.body(look); if (!n) return false; L.push((b = n)); } if (b.pid !== p.pid) { b.pid = p.pid; b.fresh = true; for (const m of b.root.children) if ((m as THREE.Mesh).isMesh) { m.userData.top.set(...tint.top as [number, number, number], 1); m.userData.bot.set(...tint.bot as [number, number, number], 1); m.userData.tone = tint.tone; } this.features(b); }
+    if (this.wait || this.shown.size >= this.cap) return false; const L = (this.pool[look] ??= []); let b = L.find(q => q.pid === p.pid) ?? L.find(q => q.used < this.frame - 1); if (!b) { if (L.length >= 4) return false; const n = this.body(look); if (!n) return false; L.push((b = n)); } if (b.pid !== p.pid) { b.pid = p.pid; b.fresh = true; for (const m of b.root.children) if ((m as THREE.Mesh).isMesh) { m.userData.top.set(...tint.top as [number, number, number], 1); m.userData.bot.set(...tint.bot as [number, number, number], 1); m.userData.tone = tint.tone; } this.features(b); }
     b.used = this.frame; this.shown.add(p.pid); b.root.visible = true; b.root.position.set(p.x, p.y, p.z); b.root.rotation.set(0, p.r, 0); b.root.scale.setScalar(scale); this.pose(b, p, eye, scale, face); return true;
   }
   end() { for (const L of Object.values(this.pool)) for (const b of L) if (b.used !== this.frame) b.root.visible = false; }

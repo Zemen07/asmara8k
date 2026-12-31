@@ -1,7 +1,7 @@
 node_modules
-dist
+/dist
 dist-packed
-data
-before-after
+/data
+/before-after
 *.zip
 __pycache__

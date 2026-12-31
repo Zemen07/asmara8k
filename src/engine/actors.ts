@@ -1,5 +1,5 @@
 import { MEDA_BUSES } from './places'; import * as THREE from 'three/webgpu';
-import { nearShadow, shadowR, lighter, rest } from './lod';
+import { nearShadow, shadowR, lighter, rest, share } from './lod';
 import { Nav } from './nav'; import { Geo } from './geo'; import { propMaterial } from './materials'; import type { World } from './World'; import { paintOf, panes, withAxles, AXLES } from './vehicles'; import { CAST, FIXED } from './residents'; import { Lights, drive } from './transit'; import { Humans } from './humans';
 type G = THREE.BufferGeometry; const R = Math.random, pick = <T,>(a: T[]) => a[(R() * a.length) | 0];
 // everyday palettes: tilfi embroidery bands, jackets, shirts, trousers
@@ -57,7 +57,7 @@ const mix = (cls: number) => { const w = R(); return w < .25 ? 'taxi' : w < .43 
 export class Traffic {
   near = 1; cars: Car[] = []; m: Record<string, THREE.InstancedMesh> = {}; max = 0; bikeMat = propMaterial({ inst: true, car: true, bike: true }); rider: THREE.InstancedMesh; stops: Stop[] = []; locks = new Map<number, Car>(); lone: { x: number; z: number; r: number; half: number } | null = null; extra: { x: number; z: number; r: number; v: number; d: number }[] = []; lights: Lights; legs: { stops: Stop[]; path: number[]; s: Stop }[] = []; sign: THREE.Mesh[] = [];
   constructor(public nav: Nav, public geo: Geo, g: Record<string, G>, mat: THREE.Material, public root: THREE.Object3D, rider: G, rideMat: THREE.Material, glass: THREE.Material, cap = 24) {
-    const mk = (q0: G, mt: THREE.Material, n: number) => { const q = q0.clone(); for (const a of ['iA', 'iB', 'iW']) q.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); const m = new THREE.InstancedMesh(q, mt, n); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.near = 0; nearShadow(m); root.add(m); return m; };
+    const mk = (q0: G, mt: THREE.Material, n: number) => { const q = share(q0); for (const a of ['iA', 'iB', 'iW']) q.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); const m = new THREE.InstancedMesh(q, mt, n); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.near = 0; nearShadow(m); root.add(m); return m; };
     for (const k of KINDS) for (const f of ['', '_far', '_low']) withAxles((this.m[k + f] = mk(g[k + f], mat, cap)).geometry, k, cap); for (const k of KINDS) panes(this.m[k], g[k + '_glass'], glass); for (const k of ['bicycle', 'roadbike']) this.m[k] = mk(g[k], this.bikeMat, cap); this.rider = mk(rider, rideMat, cap);
     this.lights = new Lights(nav, geo); root.add(this.lights.root);
     /* One mapped stop, two seen in photographs with a shelter and a red bus or waiting passengers. Opposite platforms and Cinema Roma are estimated from the documented order of line 1. */

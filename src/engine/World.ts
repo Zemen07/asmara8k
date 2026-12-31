@@ -1,7 +1,7 @@
 import { AVENUE_WALLS } from './avenue'; import { CIVIC_WALLS, THEATRE_PLANTS } from './civic';
 import * as THREE from 'three/webgpu';
-import { nearShadow, shadowR, lighter, lighterPalm, rest } from './lod';
-import { parkKind, paintOf, panes, withAxles } from './vehicles';
+import { nearShadow, shadowR, lighter, lighterPalm, rest, share } from './lod';
+import { parkKind, paintOf, panes, withAxles, packCars } from './vehicles';
 const parkSeed = (x: number, z: number) => Math.abs((x * 7.13 + z * 3.77) | 0) % 9973;
 import { Geo, asset } from './geo';
 import { cut, type Mesh, type TileJson } from './worldgen';
@@ -25,13 +25,13 @@ class Pool { // two workers, promise API, main-thread fallback if workers are bl
   get n() { return Math.max(1, this.w.length); }
 }
 /** Instanced scatter with two LODs, refilled as the viewer moves. */
-class Scatter { m: THREE.InstancedMesh[]; constructor(g: G[], mat: THREE.Material, max: number[], root: THREE.Object3D, shadow = true, colors = false) { this.m = g.map((q, i) => { const gg = q.clone(); if (colors) { gg.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(max[i] * 4), 4)); gg.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(max[i] * 4), 4)); gg.setAttribute('iW', new THREE.InstancedBufferAttribute(new Float32Array(max[i] * 4), 4)); } const m = new THREE.InstancedMesh(gg, mat, max[i]); m.count = 0; m.frustumCulled = false; m.castShadow = shadow && (i < 1 || (g.length === 2 && !colors && max[1] < 700) || max[0] === 50); m.receiveShadow = true; m.userData.near = 0; nearShadow(m); root.add(m); return m; }); } }
+class Scatter { m: THREE.InstancedMesh[]; constructor(g: G[], mat: THREE.Material, max: number[], root: THREE.Object3D, shadow = true, colors = false) { this.m = g.map((q, i) => { const gg = share(q); if (colors) { gg.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(max[i] * 4), 4)); gg.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(max[i] * 4), 4)); gg.setAttribute('iW', new THREE.InstancedBufferAttribute(new Float32Array(max[i] * 4), 4)); } const m = new THREE.InstancedMesh(gg, mat, max[i]); m.count = 0; m.frustumCulled = false; m.castShadow = shadow && (i < 1 || (g.length === 2 && !colors && max[1] < 700) || max[0] === 50); m.receiveShadow = true; m.userData.near = 0; nearShadow(m); root.add(m); return m; }); } }
 export class World {
   root = new THREE.Group(); tiles = new Map<string, Tile>(); loading = new Set<string>(); pool = new Pool(); mats: { city: THREE.Material; glass: THREE.Material; sign: THREE.Material; car: THREE.Material; leaf: THREE.Material; metal: THREE.Material; carGlass: THREE.Material }; keys = new Set<string>(); q: Quality = { view: 600, detail: 110, veg: 1 }; grid = new Map<number, number[][]>(); extra: number[][] = []; sc: Record<string, Scatter> = {}; last = new THREE.Vector3(1e9, 0, 0); dirty = true; t = 0; ready = 0; lampDirty = false; static: THREE.Mesh | null = null; landmarks: THREE.Object3D[] = []; detail!: Detail;
   constructor(public geo: Geo, public plants: Record<string, G>, public vehicles: Record<string, G>, signTex: THREE.Texture) {
     this.mats = { city: cityMaterial(), glass: glassMaterial(), sign: signMaterial(signTex), car: propMaterial({ inst: true, car: true }), leaf: propMaterial({ leaf: true }), metal: propMaterial({ rough: .5 }), carGlass: carGlassMaterial() }; geo.m.tiles.forEach(t => this.keys.add(t.join('_')));
     ['palm', 'palmb', 'palmc', 'palmd', 'broad', 'olive', 'cypress', 'bougain'].forEach(k => (this.sc[k] = new Scatter([plants[k + '_0'], plants[k + '_1']], this.mats.leaf, k.startsWith('palm') ? [34, 260] : [50, 700], this.root)));
-    ['sedan', 'taxi', 'seicento', 'beetle', 'pickup', 'minibus', 'coaster'].forEach(k => (this.sc[k] = new Scatter([vehicles[k], vehicles[k + '_far'], vehicles[k + '_low']], this.mats.car, [24, 60, 160], this.root, true, true))); ['sedan', 'taxi', 'seicento', 'beetle', 'pickup', 'minibus', 'coaster'].forEach(k => { this.sc[k].m.forEach((m, i) => withAxles(m.geometry, k, [24, 60, 160][i])); panes(this.sc[k].m[0], vehicles[k + '_glass'], this.mats.carGlass); });
+    packCars(vehicles); ['sedan', 'taxi', 'seicento', 'beetle', 'pickup', 'minibus', 'coaster'].forEach(k => (this.sc[k] = new Scatter([vehicles[k], vehicles[k + '_far'], vehicles[k + '_low']], this.mats.car, [24, 60, 160], this.root, true, true))); ['sedan', 'taxi', 'seicento', 'beetle', 'pickup', 'minibus', 'coaster'].forEach(k => { this.sc[k].m.forEach((m, i) => withAxles(m.geometry, k, [24, 60, 160][i])); panes(this.sc[k].m[0], vehicles[k + '_glass'], this.mats.carGlass); });
     this.sc.lamp = new Scatter([lampGeo(true), lampGeo(false)], this.mats.metal, [260, 700], this.root); this.detail = new Detail(this); this.root.add(this.detail.root);
   }
   async init(named: Record<number, [number, number, number, number][]>, generic: number, skip: string[], cafe: number[]) { this.addSegs(MARIAM_WALLS); this.addSegs(BAHTI_WALLS); this.addSegs(MEDA_WALLS); this.addSegs(PARK_WALLS); this.addSegs(SCHOOL_WALLS); this.addSegs(AVENUE_WALLS); this.addSegs(CIVIC_WALLS); await this.pool.init({ base: asset('.').replace(/[^/]*$/, ''), T: this.geo.m.tile, named, generic, skip, cafe }); }
@@ -65,6 +65,8 @@ export class World {
   near(x: number, z: number, r: number) { const o: Tile[] = [], T = this.geo.m.tile; for (const t of this.tiles.values()) if (Math.abs(t.x + T / 2 - x) < r + T / 2 && Math.abs(t.z + T / 2 - z) < r + T / 2) o.push(t); return o; }
   /** Freeing the geometry alone is not enough: the renderer keeps a record per mesh (with its buffers) until the mesh itself says it is gone. */
   free(g: THREE.Object3D) { g.traverse(o => { (o as THREE.Mesh).geometry?.dispose(); o.dispatchEvent({ type: 'dispose' } as any); }); } private known = new Set<string>();
+  /** Once a street is on the graphics chip nothing reads the ordinary copy again, so let it go. up: is this buffer there yet? */
+  trim(up: (a: any) => boolean) { for (const t of this.tiles.values()) t.grp.traverse(o => { const g = (o as THREE.Mesh).geometry; if (!g || g.userData.lean || (o as any).isInstancedMesh) return; const L = [...Object.values(g.attributes), g.index!] as THREE.BufferAttribute[]; if (!g.boundingSphere || !L.every(a => a?.isBufferAttribute && up(a))) return; for (const a of L) a.array = new (a.array.constructor as any)(0); g.userData.lean = true; }); }
   dispose(t: Tile) { this.free(t.grp); this.root.remove(t.grp); this.tiles.delete(t.key); this.pool.call({ t: 'drop', key: t.key }, aff(+t.key.split('_')[0], +t.key.split('_')[1])); }
   look = 0; private seen = 0; private cone = 0;
   /** look: where the camera points (0..2pi) and half its width. Distant trees, lamps and cars behind the viewer are left out of the frame. */

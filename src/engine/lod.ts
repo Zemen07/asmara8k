@@ -6,6 +6,8 @@ export const shadowR = { v: 95 };
 export function nearShadow(m: THREE.InstancedMesh) {
   const u = m.userData; let all = 0; m.onBeforeShadow = () => { all = m.count; if (u.near < all) m.count = u.near; }; m.onAfterShadow = () => { m.count = all; }; return m;
 }
+/** The same model for another group of instances. Its corners are shared, not copied: they are kept once in memory and once on the graphics chip. */
+export function share(g: THREE.BufferGeometry) { const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(g.index); return o; }
 /** A lighter version of a model. It keeps the same corners and only drops triangles that hardly change the shape, so it costs almost no memory. `limb` keeps moving parts apart. */
 export async function lighter(g: THREE.BufferGeometry, share: number, limb = 0): Promise<THREE.BufferGeometry> {
   await S.ready; const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = g.getAttribute('color'), l = g.getAttribute('_LIMB'), N = p.count, P = new Float32Array(N * 3), A = new Float32Array(N * 8), I = new Uint32Array(g.index!.array);

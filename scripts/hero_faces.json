@@ -1,0 +1,230 @@
+{
+"girmay": {
+"mix": 0.55,
+"age": 26,
+"weight": -0.45,
+"face": {
+"head/head-oval": 0.5,
+"chin/chin-jaw-drop-decr": 0.2,
+"cheek/*cheek-bones-incr": 0.3,
+"nose/nose-nostrils-width-decr": 0.2,
+"eyes/*eye-height2-incr": 0.25,
+"mouth/mouth-lowerlip-volume-incr": 0.25,
+"chin/chin-width-incr": 0.25
+}
+},
+"mulubrhan": {
+"mix": 0.45,
+"age": 26,
+"weight": -0.75,
+"face": {
+"head/head-diamond": 0.5,
+"cheek/*cheek-volume-decr": 0.7,
+"cheek/*cheek-bones-incr": 0.6,
+"nose/nose-scale-vert-incr": 0.45,
+"nose/nose-scale-horiz-decr": 0.4,
+"chin/chin-height-incr": 0.3,
+"eyes/*eye-corner2-up": 0.35,
+"eyebrows/eyebrows-angle-up": 0.4
+}
+},
+"tesfatsion": {
+"mix": 0.6,
+"age": 27,
+"weight": -0.4,
+"face": {
+"head/head-square": 0.45,
+"chin/chin-bones-incr": 0.5,
+"chin/chin-width-incr": 0.35,
+"nose/nose-scale-horiz-incr": 0.35,
+"nose/nose-point-width-incr": 0.4,
+"mouth/mouth-scale-horiz-incr": 0.4,
+"eyebrows/eyebrows-trans-down": 0.35,
+"eyes/*eye-height2-decr": 0.25
+}
+},
+"kudus": {
+"mix": 0.4,
+"age": 32,
+"weight": -0.85,
+"face": {
+"head/head-invertedtriangular": 0.55,
+"chin/chin-triangle": 0.55,
+"cheek/*cheek-volume-decr": 0.8,
+"nose/nose-hump-incr": 0.4,
+"nose/nose-scale-horiz-decr": 0.45,
+"eyes/*eye-scale-incr": 0.3,
+"mouth/mouth-scale-horiz-decr": 0.3,
+"cheek/*cheek-bones-incr": 0.35
+}
+},
+"ghebreigzabhier": {
+"mix": 0.5,
+"age": 32,
+"weight": -0.6,
+"face": {
+"head/head-rectangular": 0.6,
+"chin/chin-height-incr": 0.55,
+"nose/nose-scale-vert-incr": 0.5,
+"nose/nose-curve-convex": 0.35,
+"cheek/*cheek-inner-decr": 0.45,
+"mouth/mouth-upperlip-volume-decr": 0.35,
+"eyes/*eye-trans-in": 0.25,
+"eyebrows/eyebrows-angle-down": 0.3
+}
+},
+"zeray": {
+"mix": 0.65,
+"age": 24,
+"weight": -0.55,
+"face": {
+"head/head-round": 0.5,
+"cheek/*cheek-volume-incr": 0.35,
+"nose/nose-scale-vert-decr": 0.35,
+"nose/nose-point-up": 0.35,
+"mouth/mouth-lowerlip-volume-incr": 0.5,
+"mouth/mouth-upperlip-volume-incr": 0.4,
+"eyes/*eye-scale-incr": 0.35,
+"chin/chin-height-decr": 0.3
+}
+},
+"meron": {
+"mix": 0.5,
+"age": 34,
+"weight": -0.35,
+"face": {
+"head/head-square": 0.6,
+"chin/chin-prominent-incr": 0.45,
+"chin/chin-cleft-incr": 0.4,
+"nose/nose-hump-incr": 0.5,
+"nose/nose-width2-incr": 0.35,
+"cheek/*cheek-bones-decr": 0.3,
+"mouth/mouth-scale-horiz-incr": 0.3,
+"eyes/*eye-bag-incr": 0.35
+}
+},
+"milkias": {
+"mix": 0.55,
+"age": 27,
+"weight": -0.7,
+"face": {
+"head/head-oval": 0.7,
+"chin/chin-triangle": 0.3,
+"nose/nose-nostrils-width-decr": 0.4,
+"nose/nose-point-down": 0.35,
+"eyes/*eye-trans-out": 0.3,
+"eyes/*eye-corner2-down": 0.3,
+"mouth/mouth-cupidsbow-incr": 0.5,
+"cheek/*cheek-trans-up": 0.4,
+"eyebrows/eyebrows-trans-up": 0.3
+}
+},
+"metkel": {
+"mix": 0.6,
+"age": 33,
+"weight": -0.5,
+"face": {
+"head/head-triangular": 0.45,
+"chin/chin-width-incr": 0.5,
+"cheek/*cheek-volume-incr": 0.2,
+"nose/nose-volume-incr": 0.35,
+"nose/nose-flaring-incr": 0.35,
+"mouth/mouth-lowerlip-height-incr": 0.4,
+"eyes/*eye-height2-decr": 0.35,
+"mouth/mouth-angles-down": 0.3
+}
+},
+"awet": {
+"mix": 0.45,
+"age": 28,
+"weight": -0.75,
+"face": {
+"head/head-invertedtriangular": 0.35,
+"cheek/*cheek-bones-incr": 0.7,
+"cheek/*cheek-inner-decr": 0.5,
+"nose/nose-greek-incr": 0.4,
+"nose/nose-scale-horiz-decr": 0.3,
+"chin/chin-prognathism-decr": 0.3,
+"eyes/*eye-height1-incr": 0.4,
+"mouth/mouth-scale-vert-decr": 0.3
+}
+},
+"aklilu": {
+"mix": 0.6,
+"age": 22,
+"weight": -0.65,
+"face": {
+"head/head-round": 0.35,
+"chin/chin-height-decr": 0.35,
+"chin/chin-triangle": 0.35,
+"nose/nose-curve-concave": 0.35,
+"nose/nose-point-up": 0.25,
+"eyes/*eye-scale-incr": 0.45,
+"mouth/mouth-scale-horiz-decr": 0.2,
+"mouth/mouth-upperlip-volume-incr": 0.35,
+"cheek/*cheek-volume-incr": 0.15
+}
+},
+"yemane": {
+"mix": 0.5,
+"age": 28,
+"weight": -0.6,
+"face": {
+"head/head-rectangular": 0.35,
+"chin/chin-jaw-drop-incr": 0.4,
+"nose/nose-scale-depth-incr": 0.4,
+"nose/nose-base-down": 0.3,
+"cheek/*cheek-volume-decr": 0.5,
+"eyebrows/eyebrows-trans-forward": 0.4,
+"mouth/mouth-trans-down": 0.25,
+"eyes/*eye-push1-in": 0.3
+}
+},
+"habteab": {
+"mix": 0.55,
+"age": 25,
+"weight": -0.55,
+"face": {
+"head/head-diamond": 0.6,
+"chin/chin-width-decr": 0.4,
+"cheek/*cheek-trans-down": 0.35,
+"nose/nose-width1-incr": 0.4,
+"nose/nose-point-width-decr": 0.3,
+"mouth/mouth-philtrum-volume-incr": 0.4,
+"mouth/mouth-angles-up": 0.35,
+"eyes/*eye-corner1-down": 0.3
+}
+},
+"teklehaimanot": {
+"mix": 0.5,
+"age": 37,
+"weight": -0.4,
+"face": {
+"head/head-oval": 0.3,
+"head/head-age-incr": 0.3,
+"chin/chin-bones-incr": 0.6,
+"chin/chin-height-incr": 0.35,
+"nose/nose-scale-vert-incr": 0.35,
+"nose/nose-width3-incr": 0.4,
+"cheek/*cheek-volume-decr": 0.55,
+"eyes/*eye-bag-incr": 0.5,
+"mouth/mouth-laugh-lines-in": 0.5
+}
+},
+"berhane": {
+"mix": 0.45,
+"age": 35,
+"weight": -0.5,
+"face": {
+"head/head-square": 0.3,
+"head/head-fat-decr": 0.4,
+"chin/chin-prominent-incr": 0.35,
+"nose/nose-hump-incr": 0.6,
+"nose/nose-point-down": 0.3,
+"cheek/*cheek-bones-incr": 0.45,
+"eyes/*eye-epicanthus-out": 0.4,
+"mouth/mouth-lowerlip-volume-decr": 0.3,
+"eyebrows/eyebrows-angle-down": 0.35
+}
+}
+}

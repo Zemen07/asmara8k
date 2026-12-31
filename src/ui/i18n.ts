@@ -49,6 +49,7 @@ const D = {
   takeOne: ['Vehicles and bicycles', 'መካይንን ብሽክለታታትን', 'المركبات والدراجات'],
   taxi: ['Call a taxi', 'ታክሲ ጸውዕ', 'اطلب تاكسي'],
   taxiHow: ['It drives to you', 'ናባኻ ይመጽእ', 'يأتي إليك'],
+  champ: ['Champion of Eritrea: road race', 'ሻምፒዮን ኤርትራ', 'بطل إريتريا: سباق الدراجات'],
   race: ['Bicycle race', 'ቅድድም ብሽክለታ', 'سباق دراجات'],
   raceHow: ['Invented event, real streets', 'ምህዞ ውድድር፡ ናይ ብሓቂ ጎደናታት', 'حدث مبتكر في شوارع حقيقية'],
   busLines: ['Bus lines on record', 'ዝተመዝገቡ መስመራት ኣውቶቡስ', 'خطوط الحافلات الموثقة'],

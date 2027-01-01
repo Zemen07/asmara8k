@@ -80,3 +80,5 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{cursor:pointer
 .app:has(.rcend) :is(.rcbtn,.rcped){display:none}
 button:active:not(:disabled),label:active{filter:brightness(1.35);transform:scale(.97)}.go:active,.stpad:active,.mapopen:active{transform:none}
 .bar{display:block;position:relative;height:4px;margin-top:10px;border-radius:2px;background:rgba(238,245,238,.18);overflow:hidden}.bar::after{content:"";position:absolute;inset:0;width:38%;border-radius:2px;background:var(--sun);animation:slide 1.1s ease-in-out infinite alternate}@keyframes slide{from{transform:translateX(0)}to{transform:translateX(163%)}}.mapwait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:var(--glass);padding:14px 24px;border-radius:var(--r);font-weight:600;min-width:180px;text-align:center}
+
+[data-pad]{outline:3px solid var(--sun)!important;outline-offset:2px;border-radius:var(--r)}.stpad[data-pad]{outline:0!important}.pad :is(.joy,.acts,.rcped,.pedal){display:none!important}.sheet .body>h3+.note{display:block;margin-bottom:10px}.row small.note{display:block}
